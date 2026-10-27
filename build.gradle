@@ -134,6 +134,8 @@ repositories {
     // Put repositories for dependencies here
     // ForgeGradle automatically adds the Forge maven and Maven Central for you
 
+    maven { url = 'https://www.cursemaven.com' }
+
     // If you have mod jar dependencies in ./libs, you can declare them as a repository like so.
     // See https://docs.gradle.org/current/userguide/declaring_repositories.html#sub:flat_dir_resolver
     // flatDir {
@@ -148,6 +150,16 @@ dependencies {
     // If the group id is "net.minecraft" and the artifact id is one of ["client", "server", "joined"],
     // then special handling is done to allow a setup of a vanilla dependency without the use of an external repository.
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+
+    compileOnly fg.deobf("curse.maven:apotheosis-313970:6461960")
+    compileOnly fg.deobf("curse.maven:placebo-283644:6274231")
+    compileOnly fg.deobf("curse.maven:l_enders-cataclysm-551586:8246047")
+    compileOnly 'org.spongepowered:mixin:0.8.5'
+    runtimeOnly fg.deobf("curse.maven:apotheosis-313970:6461960")
+    runtimeOnly fg.deobf("curse.maven:placebo-283644:6274231")
+    runtimeOnly fg.deobf("curse.maven:apothic-attributes-898963:5634071")
+    runtimeOnly fg.deobf("curse.maven:l_enders-cataclysm-551586:8246047")
+    runtimeOnly fg.deobf("curse.maven:lionfish-api-1001614:8095554")
 
     // Example mod dependency with JEI - using fg.deobf() ensures the dependency is remapped to your development mappings
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime

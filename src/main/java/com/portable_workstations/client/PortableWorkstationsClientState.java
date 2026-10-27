@@ -1,8 +1,11 @@
 package com.portable_workstations.client;
 
+import com.portable_workstations.common.PortableWorkstationsApotheosis;
+import com.portable_workstations.common.PortableWorkstationsConfig;
 import com.portable_workstations.common.WorkstationType;
 import com.portable_workstations.network.PortableWorkstationsNetwork;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.fml.ModList;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,15 +18,25 @@ public final class PortableWorkstationsClientState {
     }
 
     public static void apply(List<PortableWorkstationsNetwork.SyncEntry> syncedEntries, int syncedBookshelves) {
+        boolean apotheosisLoaded = ModList.get().isLoaded("apotheosis");
+        if (apotheosisLoaded) {
+            PortableWorkstationsApotheosis.clearClientStacks();
+        }
         List<ClientEntry> next = new ArrayList<>();
         for (PortableWorkstationsNetwork.SyncEntry syncedEntry : syncedEntries) {
             WorkstationType type = WorkstationType.byId(syncedEntry.type());
-            if (type != null && type.matches(syncedEntry.stack())) {
+            if (!syncedEntry.stack().isEmpty() && type != null && type.matches(syncedEntry.stack()) && !PortableWorkstationsConfig.isBlacklisted(syncedEntry.stack())) {
                 next.add(new ClientEntry(type, syncedEntry.stack().copyWithCount(1)));
+                if (apotheosisLoaded && type.isApotheosis()) {
+                    PortableWorkstationsApotheosis.setClientStack(type, syncedEntry.stack());
+                }
             }
         }
         entries = List.copyOf(next);
         bookshelves = Math.max(0, Math.min(15, syncedBookshelves));
+        if (apotheosisLoaded) {
+            PortableWorkstationsApotheosisClient.applyLibraryState();
+        }
     }
 
     public static List<ClientEntry> entries() {

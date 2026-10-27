@@ -20,6 +20,11 @@ public final class PortableWorkstationsActions {
                 PortableWorkstationsNetwork.sync(player);
                 return;
             }
+            PortableWorkstationsData.WorkstationEntry entry = data.entry(type);
+            if (entry == null || PortableWorkstationsConfig.isBlacklisted(entry.displayStack())) {
+                PortableWorkstationsNetwork.sync(player);
+                return;
+            }
             if (retrieve) {
                 retrieve(player, data, type);
             } else {
@@ -40,6 +45,19 @@ public final class PortableWorkstationsActions {
     private static void open(ServerPlayer player, PortableWorkstationsData data, WorkstationType type) {
         PortableWorkstationsData.WorkstationEntry entry = data.entry(type);
         if (entry == null) {
+            return;
+        }
+
+        if (type.isApotheosis() && net.minecraftforge.fml.ModList.get().isLoaded("apotheosis")) {
+            PortableWorkstationsApotheosis.open(player, type, entry);
+            return;
+        }
+        if (type == WorkstationType.CATACLYSM_MECHANICAL_FUSION_ANVIL) {
+            if (net.minecraftforge.fml.ModList.get().isLoaded("cataclysm")) {
+                PortableWorkstationsCataclysm.open(player);
+            } else {
+                PortableWorkstationsNetwork.sync(player);
+            }
             return;
         }
 

@@ -7,6 +7,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
@@ -21,6 +22,7 @@ public final class PortableWorkstationsClient {
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_R,
             "key.categories.portable_workstations");
+    private static boolean suppressOpenWheelKeyUntilRelease;
 
     private PortableWorkstationsClient() {
     }
@@ -50,12 +52,29 @@ public final class PortableWorkstationsClient {
 
             if (event.getAction() == GLFW.GLFW_PRESS) {
                 if (minecraft.screen == null && !PortableWorkstationsClientState.entries().isEmpty()) {
+                    suppressOpenWheelKeyUntilRelease = true;
+                    Portable_workstations.LOGGER.debug("Suppressing open-wheel key input until release");
                     PortableWorkstationsWheelState.open();
                 }
                 while (OPEN_WHEEL.consumeClick()) {
                 }
             } else if (event.getAction() == GLFW.GLFW_RELEASE) {
+                suppressOpenWheelKeyUntilRelease = false;
                 PortableWorkstationsWheelState.close();
+            }
+        }
+
+        @SubscribeEvent
+        public static void screenKeyPressed(ScreenEvent.KeyPressed.Pre event) {
+            if (suppressOpenWheelKeyUntilRelease && event.getKeyCode() == GLFW.GLFW_KEY_R) {
+                event.setCanceled(true);
+            }
+        }
+
+        @SubscribeEvent
+        public static void screenCharacterTyped(ScreenEvent.CharacterTyped.Pre event) {
+            if (suppressOpenWheelKeyUntilRelease && Character.toLowerCase(event.getCodePoint()) == 'r') {
+                event.setCanceled(true);
             }
         }
 
