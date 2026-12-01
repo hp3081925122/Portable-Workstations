@@ -63,7 +63,7 @@ public final class PortableWorkstationsData implements ValueIOSerializable {
             return false;
         }
 
-        ItemStack displayStack = type == WorkstationType.ANVIL ? source.copyWithCount(1) : type.defaultStack();
+        ItemStack displayStack = type == WorkstationType.ANVIL || type.isApotheosis() ? source.copyWithCount(1) : type.defaultStack();
         WorkstationEntry entry = new WorkstationEntry(type, displayStack);
         if (type == WorkstationType.FURNACE || type == WorkstationType.BLAST_FURNACE || type == WorkstationType.SMOKER) {
             entry.furnace = createFurnace(source, level, type);
@@ -162,6 +162,9 @@ public final class PortableWorkstationsData implements ValueIOSerializable {
             ItemStack stack = serializedEntry.read(STACK_TAG, ItemStack.CODEC).orElse(ItemStack.EMPTY);
             if (!type.matches(stack)) {
                 stack = type.defaultStack();
+            }
+            if (stack.isEmpty() || !type.matches(stack)) {
+                continue;
             }
             WorkstationEntry entry = new WorkstationEntry(type, stack.copyWithCount(1));
             if (type == WorkstationType.FURNACE || type == WorkstationType.BLAST_FURNACE || type == WorkstationType.SMOKER) {

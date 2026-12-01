@@ -3,6 +3,7 @@ package com.portable_workstations.network;
 import com.portable_workstations.Portable_workstations;
 import com.portable_workstations.common.PortableWorkstationsActions;
 import com.portable_workstations.common.PortableWorkstationsCapability;
+import com.portable_workstations.common.PortableWorkstationsConfig;
 import com.portable_workstations.common.PortableWorkstationsData;
 import com.portable_workstations.common.WorkstationType;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -37,6 +38,9 @@ public final class PortableWorkstationsNetwork {
         PortableWorkstationsData data = player.getData(PortableWorkstationsCapability.DATA);
         List<SyncEntry> entries = new ArrayList<>();
         for (PortableWorkstationsData.WorkstationEntry entry : data.entries()) {
+            if (entry.displayStack().isEmpty() || PortableWorkstationsConfig.isBlacklisted(entry.displayStack())) {
+                continue;
+            }
             entries.add(new SyncEntry(entry.type().id(), entry.displayStack().copyWithCount(1)));
         }
         PacketDistributor.sendToPlayer(player, new WorkstationSyncPayload(entries, data.bookshelves()));

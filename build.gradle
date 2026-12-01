@@ -59,10 +59,21 @@ neoForge {
 }
 
 repositories {
+    maven { url = 'https://www.cursemaven.com' }
 }
 
 dependencies {
     implementation "net.neoforged:neoforge:${neo_version}"
+    compileOnly "curse.maven:apotheosis-313970:8502264"
+    compileOnly "curse.maven:placebo-283644:8502256"
+    compileOnly "curse.maven:apothic-attributes-898963:8182592"
+    compileOnly "curse.maven:apothic-enchanting-1063926:8171092"
+    compileOnly "curse.maven:apothic-spawners-986583:8529719"
+    runtimeOnly "curse.maven:apotheosis-313970:8502264"
+    runtimeOnly "curse.maven:placebo-283644:8502256"
+    runtimeOnly "curse.maven:apothic-attributes-898963:8182592"
+    runtimeOnly "curse.maven:apothic-enchanting-1063926:8171092"
+    runtimeOnly "curse.maven:apothic-spawners-986583:8529719"
 }
 
 tasks.named('processResources', ProcessResources).configure {

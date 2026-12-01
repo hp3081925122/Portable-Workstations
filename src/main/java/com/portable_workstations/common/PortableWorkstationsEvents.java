@@ -5,6 +5,7 @@ import com.portable_workstations.network.PortableWorkstationsNetwork;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -31,6 +32,13 @@ public final class PortableWorkstationsEvents {
     public static void playerRespawned(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             PortableWorkstationsNetwork.sync(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void playerContainerClosed(PlayerContainerEvent.Close event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            PortableWorkstationsVirtualTiles.onContainerClosed(player, event.getContainer());
         }
     }
 
