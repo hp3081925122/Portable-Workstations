@@ -5,10 +5,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.stats.Stats;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.neoforged.fml.ModList;
 
 public final class PortableWorkstationsActions {
     private PortableWorkstationsActions() {
@@ -39,6 +37,55 @@ public final class PortableWorkstationsActions {
     private static void open(ServerPlayer player, PortableWorkstationsData data, WorkstationType type) {
         PortableWorkstationsData.WorkstationEntry entry = data.entry(type);
         if (entry == null) {
+            return;
+        }
+        if (PortableWorkstationsConfig.isBlacklisted(entry.displayStack())) {
+            PortableWorkstationsNetwork.sync(player);
+            return;
+        }
+
+        if (type == WorkstationType.CATACLYSM_MECHANICAL_FUSION_ANVIL) {
+            if (ModList.get().isLoaded("cataclysm") && type.isAvailable()) {
+                PortableWorkstationsCataclysm.open(player);
+            } else {
+                PortableWorkstationsNetwork.sync(player);
+            }
+            return;
+        }
+
+        if (type.isApotheosisCore()) {
+            if (ModList.get().isLoaded("apotheosis") && type.isAvailable()) {
+                PortableWorkstationsApotheosis.open(player, type, entry);
+            } else {
+                PortableWorkstationsNetwork.sync(player);
+            }
+            return;
+        }
+
+        if (type.isApothicEnchanting()) {
+            if (ModList.get().isLoaded("apothic_enchanting") && type.isAvailable()) {
+                PortableWorkstationsApothicEnchanting.open(player, type, entry);
+            } else {
+                PortableWorkstationsNetwork.sync(player);
+            }
+            return;
+        }
+
+        if (type.isIronsSpellbooks()) {
+            if (ModList.get().isLoaded("irons_spellbooks") && type.isAvailable()) {
+                PortableWorkstationsIronsSpellbooks.open(player, type, entry);
+            } else {
+                PortableWorkstationsNetwork.sync(player);
+            }
+            return;
+        }
+
+        if (type.isAether()) {
+            if (ModList.get().isLoaded("aether") && type.isAvailable()) {
+                PortableWorkstationsAether.open(player, type, entry);
+            } else {
+                PortableWorkstationsNetwork.sync(player);
+            }
             return;
         }
 

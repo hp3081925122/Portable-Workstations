@@ -4,7 +4,9 @@ import com.portable_workstations.Portable_workstations;
 import com.portable_workstations.network.PortableWorkstationsNetwork;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -35,6 +37,16 @@ public final class PortableWorkstationsEvents {
     }
 
     @SubscribeEvent
+    public static void playerContainerClosed(PlayerContainerEvent.Close event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            PortableWorkstationsVirtualTiles.onContainerClosed(player, event.getContainer());
+            if (ModList.get().isLoaded("irons_spellbooks")) {
+                PortableWorkstationsIronsSpellbooks.onContainerClosed(player, event.getContainer());
+            }
+        }
+    }
+
+    @SubscribeEvent
     public static void playerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
@@ -42,6 +54,9 @@ public final class PortableWorkstationsEvents {
         PortableWorkstationsData data = player.getData(PortableWorkstationsCapability.DATA);
         data.tickFurnaces(player.serverLevel());
         data.tickBrewingStands(player.serverLevel(), player.blockPosition());
+        if (ModList.get().isLoaded("aether")) {
+            PortableWorkstationsAether.tick(player, data);
+        }
         if (player.containerMenu != player.inventoryMenu) {
             player.containerMenu.broadcastChanges();
         }

@@ -3,8 +3,21 @@
   "minVersion": "0.8",
   "package": "com.portable_workstations.mixin",
   "compatibilityLevel": "JAVA_21",
-  "refmap": "portable_workstations.refmap.json",
+  "plugin": "com.portable_workstations.mixin.PortableWorkstationsMixinPlugin",
   "mixins": [
+    "ServerLevelMixin",
+    "BrewingStandBlockEntityMixin",
+    "BlockEntityMenuMixin",
+    "ApotheosisSalvagingMenuMixin",
+    "ApotheosisGemCaseMenuMixin",
+    "ApotheosisGemCaseTileMixin",
+    "ApothicLibraryMenuMixin",
+    "ApothicLibraryTileMixin",
+    "IronsScrollForgeMenuTypeMixin",
+    "IronsScrollForgeMenuMixin",
+    "IronsScrollForgeSelectSpellPacketMixin",
+    "AetherFurnaceBlockEntityMixin",
+    "AetherIncubatorBlockEntityMixin"
   ],
   "client": [
   ],

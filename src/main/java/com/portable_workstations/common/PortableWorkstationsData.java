@@ -9,6 +9,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.AnvilBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
@@ -27,6 +29,8 @@ public final class PortableWorkstationsData implements INBTSerializable<Compound
     private static final String STACK_TAG = "Stack";
     private static final String FURNACE_TAG = "Furnace";
     private static final String BREWING_STAND_TAG = "BrewingStand";
+    private static final String AETHER_ENTITY_TAG = "AetherBlockEntity";
+    private static final String BLOCK_ENTITY_TAG = "BlockEntity";
     private static final String BOOKSHELVES_TAG = "Bookshelves";
 
     private final Map<WorkstationType, WorkstationEntry> entries = new EnumMap<>(WorkstationType.class);
@@ -61,12 +65,27 @@ public final class PortableWorkstationsData implements INBTSerializable<Compound
             return false;
         }
 
-        ItemStack displayStack = type == WorkstationType.ANVIL ? source.copyWithCount(1) : type.defaultStack();
+        ItemStack displayStack = type == WorkstationType.ANVIL || type.isBlockEntityBacked() || type.isAether() ? source.copyWithCount(1) : type.defaultStack();
+        if (displayStack.isEmpty() || !type.matches(displayStack)) {
+            return false;
+        }
+        if (type.isAetherTicking()) {
+            displayStack.remove(DataComponents.BLOCK_ENTITY_DATA);
+            displayStack.remove(DataComponents.CONTAINER);
+        }
         WorkstationEntry entry = new WorkstationEntry(type, displayStack);
+        if (type.isBlockEntityBacked()) {
+            CustomData blockEntityData = source.get(DataComponents.BLOCK_ENTITY_DATA);
+            if (blockEntityData != null && !blockEntityData.isEmpty()) {
+                entry.blockEntityData = blockEntityData.copyTag();
+            }
+        }
         if (type == WorkstationType.FURNACE || type == WorkstationType.BLAST_FURNACE || type == WorkstationType.SMOKER) {
             entry.furnace = createFurnace(source, level, type);
         } else if (type == WorkstationType.BREWING_STAND) {
             entry.brewingStand = createBrewingStand(source, level);
+        } else if (type.isAetherTicking() && net.neoforged.fml.ModList.get().isLoaded("aether")) {
+            entry.aetherBlockEntity = PortableWorkstationsAether.createFromStack(type, source, level);
         }
         entries.put(type, entry);
         return true;
@@ -87,6 +106,25 @@ public final class PortableWorkstationsData implements INBTSerializable<Compound
         if (entry.brewingStand != null) {
             entry.brewingStand.setLevel(level);
             BlockItem.setBlockEntityData(result, BlockEntityType.BREWING_STAND, entry.brewingStand.saveWithoutMetadata(level.registryAccess()));
+        }
+        if (type.isAetherTicking() && net.neoforged.fml.ModList.get().isLoaded("aether")) {
+            PortableWorkstationsAether.writeToStack(type, entry.aetherBlockEntity, result, level);
+        }
+        if (type.isBlockEntityBacked()) {
+            result.remove(DataComponents.BLOCK_ENTITY_DATA);
+            if (entry.blockEntityData != null && !entry.blockEntityData.isEmpty()) {
+                Block block = type.defaultBlock();
+                if (block instanceof EntityBlock entityBlock) {
+                    BlockEntity blockEntity = entityBlock.newBlockEntity(BlockPos.ZERO, block.defaultBlockState());
+                    if (blockEntity != null) {
+                        blockEntity.setLevel(level);
+                        blockEntity.loadWithComponents(entry.blockEntityData, level.registryAccess());
+                        blockEntity.saveToItem(result, level.registryAccess());
+                    }
+                } else {
+                    result.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(entry.blockEntityData.copy()));
+                }
+            }
         }
         return result;
     }
@@ -144,6 +182,14 @@ public final class PortableWorkstationsData implements INBTSerializable<Compound
             if (entry.brewingStand != null) {
                 serializedEntry.put(BREWING_STAND_TAG, entry.brewingStand.saveWithoutMetadata(provider));
             }
+            if (entry.aetherBlockEntity != null && net.neoforged.fml.ModList.get().isLoaded("aether")) {
+                serializedEntry.put(AETHER_ENTITY_TAG, PortableWorkstationsAether.saveEntity(entry.aetherBlockEntity, provider));
+            } else if (entry.aetherTag != null && !entry.aetherTag.isEmpty()) {
+                serializedEntry.put(AETHER_ENTITY_TAG, entry.aetherTag.copy());
+            }
+            if (entry.blockEntityData != null && !entry.blockEntityData.isEmpty()) {
+                serializedEntry.put(BLOCK_ENTITY_TAG, entry.blockEntityData.copy());
+            }
             serializedEntries.add(serializedEntry);
         }
         root.put(ENTRIES_TAG, serializedEntries);
@@ -166,11 +212,24 @@ public final class PortableWorkstationsData implements INBTSerializable<Compound
             if (!type.matches(stack)) {
                 stack = type.defaultStack();
             }
+            if (stack.isEmpty() || !type.matches(stack)) {
+                continue;
+            }
             WorkstationEntry entry = new WorkstationEntry(type, stack.copyWithCount(1));
             if ((type == WorkstationType.FURNACE || type == WorkstationType.BLAST_FURNACE || type == WorkstationType.SMOKER) && serializedEntry.contains(FURNACE_TAG, 10)) {
                 entry.furnace = createFurnaceFromTag(serializedEntry.getCompound(FURNACE_TAG), provider, type);
             } else if (type == WorkstationType.BREWING_STAND && serializedEntry.contains(BREWING_STAND_TAG, 10)) {
                 entry.brewingStand = createBrewingStandFromTag(serializedEntry.getCompound(BREWING_STAND_TAG), provider);
+            } else if (type.isAetherTicking() && serializedEntry.contains(AETHER_ENTITY_TAG, 10)) {
+                CompoundTag savedAetherTag = serializedEntry.getCompound(AETHER_ENTITY_TAG).copy();
+                if (net.neoforged.fml.ModList.get().isLoaded("aether")) {
+                    entry.aetherBlockEntity = PortableWorkstationsAether.createFromTag(type, savedAetherTag, provider);
+                } else {
+                    entry.aetherTag = savedAetherTag;
+                }
+            }
+            if (type.isBlockEntityBacked() && serializedEntry.contains(BLOCK_ENTITY_TAG, 10)) {
+                entry.blockEntityData = serializedEntry.getCompound(BLOCK_ENTITY_TAG).copy();
             }
             entries.put(type, entry);
         }
@@ -219,8 +278,11 @@ public final class PortableWorkstationsData implements INBTSerializable<Compound
     public static final class WorkstationEntry {
         private final WorkstationType type;
         private ItemStack displayStack;
+        private CompoundTag blockEntityData = new CompoundTag();
         private PortableFurnaceAccess furnace;
         private PortableBrewingStandBlockEntity brewingStand;
+        private Object aetherBlockEntity;
+        private CompoundTag aetherTag;
 
         private WorkstationEntry(WorkstationType type, ItemStack displayStack) {
             this.type = type;
@@ -235,12 +297,48 @@ public final class PortableWorkstationsData implements INBTSerializable<Compound
             return displayStack;
         }
 
+        public CompoundTag blockEntityData() {
+            return blockEntityData;
+        }
+
+        public void setBlockEntityData(CompoundTag blockEntityData) {
+            this.blockEntityData = blockEntityData == null ? new CompoundTag() : blockEntityData.copy();
+        }
+
+        public ItemStack syncStack() {
+            ItemStack copy = displayStack.copyWithCount(1);
+            if (type.isBlockEntityBacked()) {
+                if (blockEntityData == null || blockEntityData.isEmpty()) {
+                    copy.remove(DataComponents.BLOCK_ENTITY_DATA);
+                } else {
+                    copy.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(blockEntityData.copy()));
+                }
+            }
+            return copy;
+        }
+
         public PortableFurnaceAccess furnace() {
             return furnace;
         }
 
         public PortableBrewingStandBlockEntity brewingStand() {
             return brewingStand;
+        }
+
+        public Object aetherBlockEntity() {
+            return aetherBlockEntity;
+        }
+
+        public void setAetherBlockEntity(Object aetherBlockEntity) {
+            this.aetherBlockEntity = aetherBlockEntity;
+        }
+
+        public CompoundTag aetherTag() {
+            return aetherTag;
+        }
+
+        public void setAetherTag(CompoundTag aetherTag) {
+            this.aetherTag = aetherTag;
         }
     }
 }

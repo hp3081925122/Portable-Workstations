@@ -1,0 +1,54 @@
+package com.portable_workstations.mixin;
+
+import com.aetherteam.aether.blockentity.IncubatorBlockEntity;
+import com.portable_workstations.common.PortableAetherMarker;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Redirect;
+
+/**
+ * 拦截便携天境孵化器后台 tick 时的真实世界方块替换与区块标脏调用。
+ */
+@Mixin(IncubatorBlockEntity.class)
+public abstract class AetherIncubatorBlockEntityMixin extends BlockEntity {
+    protected AetherIncubatorBlockEntityMixin(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
+    @Redirect(
+            method = "serverTick",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/level/Level;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z"
+            )
+    )
+    private static boolean portableWorkstations$skipPortableSetBlock(
+            Level level, BlockPos pos, BlockState state, int flags,
+            Level tickLevel, BlockPos tickPos, BlockState tickState, IncubatorBlockEntity blockEntity) {
+        if (blockEntity instanceof PortableAetherMarker) {
+            return false;
+        }
+        return level.setBlock(pos, state, flags);
+    }
+
+    @Redirect(
+            method = "serverTick",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lcom/aetherteam/aether/blockentity/IncubatorBlockEntity;setChanged(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V"
+            )
+    )
+    private static void portableWorkstations$skipPortableSetChanged(
+            Level level, BlockPos pos, BlockState state,
+            Level tickLevel, BlockPos tickPos, BlockState tickState, IncubatorBlockEntity blockEntity) {
+        if (blockEntity instanceof PortableAetherMarker) {
+            return;
+        }
+        BlockEntity.setChanged(level, pos, state);
+    }
+}

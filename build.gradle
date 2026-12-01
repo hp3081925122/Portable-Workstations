@@ -42,10 +42,43 @@ runs {
 }
 
 repositories {
+    maven {
+        url = 'https://www.cursemaven.com'
+        content {
+            includeGroup 'curse.maven'
+        }
+    }
+    maven {
+        url = 'https://maven.theillusivec4.top/'
+    }
+    maven {
+        url = 'https://packages.aether-mod.net/Nitrogen'
+    }
 }
 
 dependencies {
     implementation "net.neoforged:neoforge:${neo_version}"
+    compileOnly "curse.maven:apotheosis-313970:8564919"
+    compileOnly "curse.maven:apothic-enchanting-1063926:8682996"
+    compileOnly "curse.maven:placebo-283644:8463693"
+    runtimeOnly "curse.maven:apotheosis-313970:8564919"
+    runtimeOnly "curse.maven:apothic-enchanting-1063926:8682996"
+    runtimeOnly "curse.maven:placebo-283644:8463693"
+    runtimeOnly "curse.maven:apothic-attributes-898963:8502288"
+    compileOnly "curse.maven:lendercataclysm-551586:8364209"
+    runtimeOnly "curse.maven:lendercataclysm-551586:8364209"
+    runtimeOnly "curse.maven:lionfish-api-1001614:8345326"
+    compileOnly "curse.maven:irons-spells-n-spellbooks-855414:8680204"
+    runtimeOnly "curse.maven:irons-spells-n-spellbooks-855414:8680204"
+    runtimeOnly "curse.maven:irons-lib-1492763:8364894"
+    runtimeOnly "curse.maven:geckolib-388172:8350073"
+    runtimeOnly "curse.maven:playeranimator-658587:7389814"
+    runtimeOnly "top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1"
+    compileOnly "curse.maven:aether-255308:7043502"
+    compileOnly "com.aetherteam.nitrogen:nitrogen_internals:1.21.1-1.1.25-neoforge"
+    runtimeOnly "curse.maven:aether-255308:7043502"
+    runtimeOnly "curse.maven:accessories-938917:9216447"
+    runtimeOnly "curse.maven:owo-lib-532610:9215303"
 }
 
 tasks.withType(ProcessResources).configureEach {

@@ -23,7 +23,7 @@ public final class PortableWorkstationsInteractions {
         if (type == null && !isBookshelf) {
             return;
         }
-        if (type != null && !PortableWorkstationsConfig.isAllowed(stack)) {
+        if (type != null && PortableWorkstationsConfig.isBlacklisted(stack)) {
             return;
         }
 
