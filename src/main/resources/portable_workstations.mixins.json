@@ -6,10 +6,21 @@
   "refmap": "portable_workstations.refmap.json",
   "plugin": "com.portable_workstations.mixin.PortableWorkstationsMixinPlugin",
   "mixins": [
+    "ServerLevelMixin",
+    "BrewingStandBlockEntityMixin",
     "BlockEntityMenuMixin",
     "ApotheosisSalvagingMenuMixin",
     "ApotheosisLibraryMenuMixin",
-    "ApotheosisLibraryTileMixin"
+    "ApotheosisLibraryTileMixin",
+    "MantleBaseContainerMenuMixin",
+    "TetraWorkbenchContainerMixin",
+    "TetraWorkbenchTileMixin",
+    "TetraWorkbenchPacketsMixin",
+    "IronsScrollForgeMenuTypeMixin",
+    "IronsScrollForgeMenuMixin",
+    "IronsScrollForgeSelectSpellPacketMixin",
+    "AetherFurnaceBlockEntityMixin",
+    "AetherIncubatorBlockEntityMixin"
   ],
   "client": [
   ],

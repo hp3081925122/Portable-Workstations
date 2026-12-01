@@ -45,9 +45,6 @@ public final class PortableWorkstationsConfig {
                     .map(String::trim)
                     .filter(value -> !value.isEmpty())
                     .collect(Collectors.toUnmodifiableSet());
-            if (properties.size() != 1) {
-                Files.writeString(PATH, KEY_BLACKLISTED_BLOCKS + "=" + String.join(",", blacklistedBlocks) + System.lineSeparator(), StandardCharsets.UTF_8);
-            }
         } catch (IOException ignored) {
             blacklistedBlocks = DEFAULT_BLACKLISTED_BLOCKS;
         }
@@ -55,7 +52,7 @@ public final class PortableWorkstationsConfig {
 
     public static boolean isBlacklisted(ItemStack stack) {
         if (stack.isEmpty()) {
-            return true;
+            return false;
         }
         Block block = Block.byItem(stack.getItem());
         return blacklistedBlocks.contains(BuiltInRegistries.BLOCK.getKey(block).toString());

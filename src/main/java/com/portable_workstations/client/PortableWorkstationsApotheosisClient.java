@@ -15,7 +15,6 @@ public final class PortableWorkstationsApotheosisClient {
     private PortableWorkstationsApotheosisClient() {
     }
 
-    // 将同步到客户端的原生图书馆状态应用到当前虚拟菜单。
     public static void applyLibraryState() {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || !(minecraft.player.containerMenu instanceof EnchLibraryContainer menu)) {

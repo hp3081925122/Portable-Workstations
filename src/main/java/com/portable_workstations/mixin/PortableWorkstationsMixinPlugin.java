@@ -9,11 +9,20 @@ import java.util.List;
 import java.util.Set;
 
 public final class PortableWorkstationsMixinPlugin implements IMixinConfigPlugin {
-    private boolean enabled;
+    private boolean apotheosisLoaded;
+    private boolean tinkersLoaded;
+    private boolean tetraLoaded;
+    private boolean ironsSpellbooksLoaded;
+    private boolean aetherLoaded;
 
     @Override
     public void onLoad(String mixinPackage) {
-        enabled = LoadingModList.get().getModFileById("apotheosis") != null;
+        LoadingModList modList = LoadingModList.get();
+        apotheosisLoaded = modList.getModFileById("apotheosis") != null;
+        tinkersLoaded = modList.getModFileById("tconstruct") != null && modList.getModFileById("mantle") != null;
+        tetraLoaded = modList.getModFileById("tetra") != null;
+        ironsSpellbooksLoaded = modList.getModFileById("irons_spellbooks") != null;
+        aetherLoaded = modList.getModFileById("aether") != null;
     }
 
     @Override
@@ -23,7 +32,22 @@ public final class PortableWorkstationsMixinPlugin implements IMixinConfigPlugin
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        return enabled;
+        if (mixinClassName.endsWith("ServerLevelMixin") || mixinClassName.endsWith("BrewingStandBlockEntityMixin")) {
+            return true;
+        }
+        if (mixinClassName.contains("Mantle")) {
+            return tinkersLoaded;
+        }
+        if (mixinClassName.contains("Tetra")) {
+            return tetraLoaded;
+        }
+        if (mixinClassName.contains("Irons")) {
+            return ironsSpellbooksLoaded;
+        }
+        if (mixinClassName.contains("Aether")) {
+            return aetherLoaded;
+        }
+        return apotheosisLoaded;
     }
 
     @Override

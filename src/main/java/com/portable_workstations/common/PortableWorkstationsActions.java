@@ -5,10 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.stats.Stats;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 
 public final class PortableWorkstationsActions {
     private PortableWorkstationsActions() {
@@ -17,11 +14,6 @@ public final class PortableWorkstationsActions {
     public static void handleAction(ServerPlayer player, WorkstationType type, boolean retrieve) {
         player.getCapability(PortableWorkstationsCapability.DATA).ifPresent(data -> {
             if (!data.isUnlocked(type)) {
-                PortableWorkstationsNetwork.sync(player);
-                return;
-            }
-            PortableWorkstationsData.WorkstationEntry entry = data.entry(type);
-            if (entry == null || PortableWorkstationsConfig.isBlacklisted(entry.displayStack())) {
                 PortableWorkstationsNetwork.sync(player);
                 return;
             }
@@ -47,14 +39,54 @@ public final class PortableWorkstationsActions {
         if (entry == null) {
             return;
         }
+        if (PortableWorkstationsConfig.isBlacklisted(entry.displayStack())) {
+            PortableWorkstationsNetwork.sync(player);
+            return;
+        }
 
-        if (type.isApotheosis() && net.minecraftforge.fml.ModList.get().isLoaded("apotheosis")) {
-            PortableWorkstationsApotheosis.open(player, type, entry);
+        if (type.isApotheosis()) {
+            if (net.minecraftforge.fml.ModList.get().isLoaded("apotheosis")) {
+                PortableWorkstationsApotheosis.open(player, type, entry);
+            } else {
+                PortableWorkstationsNetwork.sync(player);
+            }
             return;
         }
         if (type == WorkstationType.CATACLYSM_MECHANICAL_FUSION_ANVIL) {
             if (net.minecraftforge.fml.ModList.get().isLoaded("cataclysm")) {
                 PortableWorkstationsCataclysm.open(player);
+            } else {
+                PortableWorkstationsNetwork.sync(player);
+            }
+            return;
+        }
+        if (type.isTinkersConstruct()) {
+            if (net.minecraftforge.fml.ModList.get().isLoaded("tconstruct")) {
+                PortableWorkstationsTinkers.open(player, type, entry);
+            } else {
+                PortableWorkstationsNetwork.sync(player);
+            }
+            return;
+        }
+        if (type.isTetra()) {
+            if (net.minecraftforge.fml.ModList.get().isLoaded("tetra")) {
+                PortableWorkstationsTetra.open(player, type, entry);
+            } else {
+                PortableWorkstationsNetwork.sync(player);
+            }
+            return;
+        }
+        if (type.isIronsSpellbooks()) {
+            if (net.minecraftforge.fml.ModList.get().isLoaded("irons_spellbooks")) {
+                PortableWorkstationsIronsSpellbooks.open(player, type, entry);
+            } else {
+                PortableWorkstationsNetwork.sync(player);
+            }
+            return;
+        }
+        if (type.isAether()) {
+            if (net.minecraftforge.fml.ModList.get().isLoaded("aether")) {
+                PortableWorkstationsAether.open(player, type, entry);
             } else {
                 PortableWorkstationsNetwork.sync(player);
             }

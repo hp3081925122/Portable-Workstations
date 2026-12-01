@@ -11,13 +11,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = EnchLibraryTile.class, remap = false)
 public abstract class ApotheosisLibraryTileMixin {
-    // 存入附魔书后保存服务端虚拟图书馆状态并同步客户端。
     @Inject(method = "depositBook", at = @At("RETURN"), remap = false)
     private void portableWorkstations$saveDeposit(ItemStack book, CallbackInfo callbackInfo) {
         PortableWorkstationsApotheosis.libraryChanged((EnchLibraryTile) (Object) this);
     }
 
-    // 提取附魔后保存服务端虚拟图书馆状态并同步客户端。
     @Inject(method = "extractEnchant", at = @At("RETURN"), remap = false)
     private void portableWorkstations$saveExtraction(ItemStack stack, Enchantment enchantment, int level, CallbackInfo callbackInfo) {
         PortableWorkstationsApotheosis.libraryChanged((EnchLibraryTile) (Object) this);

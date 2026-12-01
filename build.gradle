@@ -135,6 +135,8 @@ repositories {
     // ForgeGradle automatically adds the Forge maven and Maven Central for you
 
     maven { url = 'https://www.cursemaven.com' }
+    maven { url = 'https://packages.aether-mod.net/Nitrogen' }
+    maven { url = 'https://packages.aether-mod.net/Cumulus' }
 
     // If you have mod jar dependencies in ./libs, you can declare them as a repository like so.
     // See https://docs.gradle.org/current/userguide/declaring_repositories.html#sub:flat_dir_resolver
@@ -154,12 +156,31 @@ dependencies {
     compileOnly fg.deobf("curse.maven:apotheosis-313970:6461960")
     compileOnly fg.deobf("curse.maven:placebo-283644:6274231")
     compileOnly fg.deobf("curse.maven:l_enders-cataclysm-551586:8246047")
+    compileOnly fg.deobf("curse.maven:tinkers-construct-74072:7449219")
+    compileOnly fg.deobf("curse.maven:mantle-74924:7563777")
+    compileOnly fg.deobf("curse.maven:tetra-289712:8570756")
+    compileOnly fg.deobf("curse.maven:mutil-351914:7772906")
+    compileOnly fg.deobf("curse.maven:irons-spells-n-spellbooks-855414:8680180")
+    compileOnly fg.deobf("curse.maven:aether-255308:6134920")
+    compileOnly fg.deobf("com.aetherteam.nitrogen:nitrogen_internals:1.20.1-1.0.12-neoforge")
     compileOnly 'org.spongepowered:mixin:0.8.5'
     runtimeOnly fg.deobf("curse.maven:apotheosis-313970:6461960")
     runtimeOnly fg.deobf("curse.maven:placebo-283644:6274231")
     runtimeOnly fg.deobf("curse.maven:apothic-attributes-898963:5634071")
     runtimeOnly fg.deobf("curse.maven:l_enders-cataclysm-551586:8246047")
     runtimeOnly fg.deobf("curse.maven:lionfish-api-1001614:8095554")
+    runtimeOnly fg.deobf("curse.maven:tinkers-construct-74072:7449219")
+    runtimeOnly fg.deobf("curse.maven:mantle-74924:7563777")
+    runtimeOnly fg.deobf("curse.maven:tetra-289712:8570756")
+    runtimeOnly fg.deobf("curse.maven:mutil-351914:7772906")
+    runtimeOnly fg.deobf("curse.maven:irons-spells-n-spellbooks-855414:8680180")
+    runtimeOnly fg.deobf("curse.maven:irons-lib-1492763:8364892")
+    runtimeOnly fg.deobf("curse.maven:geckolib-388172:8285794")
+    runtimeOnly fg.deobf("curse.maven:curios-309927:6418456")
+    runtimeOnly fg.deobf("curse.maven:playeranimator-658587:4587214")
+    runtimeOnly fg.deobf("curse.maven:aether-255308:6134920")
+    runtimeOnly fg.deobf("com.aetherteam.nitrogen:nitrogen_internals:1.20.1-1.0.12-neoforge")
+    runtimeOnly fg.deobf("com.aetherteam.cumulus:cumulus_menus:1.20.1-1.0.1-neoforge")
 
     // Example mod dependency with JEI - using fg.deobf() ensures the dependency is remapped to your development mappings
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime

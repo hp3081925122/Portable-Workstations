@@ -6,8 +6,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.PlayerContainerEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = Portable_workstations.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
@@ -55,6 +57,24 @@ public final class PortableWorkstationsEvents {
     }
 
     @SubscribeEvent
+    public static void playerContainerClosed(PlayerContainerEvent.Close event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            if (ModList.get().isLoaded("apotheosis")) {
+                PortableWorkstationsApotheosis.onContainerClosed(player, event.getContainer());
+            }
+            if (ModList.get().isLoaded("tconstruct")) {
+                PortableWorkstationsTinkers.onContainerClosed(player, event.getContainer());
+            }
+            if (ModList.get().isLoaded("tetra")) {
+                PortableWorkstationsTetra.onContainerClosed(player, event.getContainer());
+            }
+            if (ModList.get().isLoaded("irons_spellbooks")) {
+                PortableWorkstationsIronsSpellbooks.onContainerClosed(player, event.getContainer());
+            }
+        }
+    }
+
+    @SubscribeEvent
     public static void playerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) {
             return;
@@ -62,6 +82,9 @@ public final class PortableWorkstationsEvents {
         player.getCapability(PortableWorkstationsCapability.DATA).ifPresent(data -> {
             data.tickFurnaces(player.serverLevel());
             data.tickBrewingStands(player.serverLevel(), player.blockPosition());
+            if (ModList.get().isLoaded("aether")) {
+                PortableWorkstationsAether.tick(player, data);
+            }
             if (player.containerMenu != player.inventoryMenu) {
                 player.containerMenu.broadcastChanges();
             }

@@ -23,6 +23,7 @@ public final class PortableWorkstationsData {
     private static final String STACK_TAG = "Stack";
     private static final String FURNACE_TAG = "Furnace";
     private static final String BREWING_STAND_TAG = "BrewingStand";
+    private static final String AETHER_ENTITY_TAG = "AetherBlockEntity";
     private static final String BOOKSHELVES_TAG = "Bookshelves";
 
     private final Map<WorkstationType, WorkstationEntry> entries = new EnumMap<>(WorkstationType.class);
@@ -58,11 +59,16 @@ public final class PortableWorkstationsData {
         }
 
         ItemStack displayStack = type.preserveSourceStack() ? source.copyWithCount(1) : type.defaultStack();
+        if (type.isAetherTicking()) {
+            displayStack.removeTagKey("BlockEntityTag");
+        }
         WorkstationEntry entry = new WorkstationEntry(type, displayStack);
         if (type == WorkstationType.FURNACE || type == WorkstationType.BLAST_FURNACE || type == WorkstationType.SMOKER) {
             entry.furnace = createFurnace(source, level, type);
         } else if (type == WorkstationType.BREWING_STAND) {
             entry.brewingStand = createBrewingStand(source, level);
+        } else if (type.isAetherTicking() && net.minecraftforge.fml.ModList.get().isLoaded("aether")) {
+            entry.aetherBlockEntity = PortableWorkstationsAether.createFromStack(type, source, level);
         }
         entries.put(type, entry);
         return true;
@@ -83,6 +89,9 @@ public final class PortableWorkstationsData {
         if (entry.brewingStand != null) {
             entry.brewingStand.setLevel(level);
             BlockItem.setBlockEntityData(result, BlockEntityType.BREWING_STAND, entry.brewingStand.saveWithoutMetadata());
+        }
+        if (type.isAetherTicking() && net.minecraftforge.fml.ModList.get().isLoaded("aether")) {
+            PortableWorkstationsAether.writeToStack(type, entry.aetherBlockEntity, result, level);
         }
         return result;
     }
@@ -139,6 +148,11 @@ public final class PortableWorkstationsData {
             if (entry.brewingStand != null) {
                 serializedEntry.put(BREWING_STAND_TAG, entry.brewingStand.saveWithoutMetadata());
             }
+            if (entry.aetherBlockEntity != null && net.minecraftforge.fml.ModList.get().isLoaded("aether")) {
+                serializedEntry.put(AETHER_ENTITY_TAG, PortableWorkstationsAether.saveEntity(entry.aetherBlockEntity));
+            } else if (entry.aetherTag != null && !entry.aetherTag.isEmpty()) {
+                serializedEntry.put(AETHER_ENTITY_TAG, entry.aetherTag.copy());
+            }
             serializedEntries.add(serializedEntry);
         }
         root.put(ENTRIES_TAG, serializedEntries);
@@ -168,6 +182,13 @@ public final class PortableWorkstationsData {
                 entry.furnace = createFurnaceFromTag(serializedEntry.getCompound(FURNACE_TAG), type);
             } else if (type == WorkstationType.BREWING_STAND && serializedEntry.contains(BREWING_STAND_TAG, 10)) {
                 entry.brewingStand = createBrewingStandFromTag(serializedEntry.getCompound(BREWING_STAND_TAG));
+            } else if (type.isAetherTicking() && serializedEntry.contains(AETHER_ENTITY_TAG, 10)) {
+                CompoundTag savedAetherTag = serializedEntry.getCompound(AETHER_ENTITY_TAG).copy();
+                if (net.minecraftforge.fml.ModList.get().isLoaded("aether")) {
+                    entry.aetherBlockEntity = PortableWorkstationsAether.createFromTag(type, savedAetherTag);
+                } else {
+                    entry.aetherTag = savedAetherTag;
+                }
             }
             entries.put(type, entry);
         }
@@ -222,6 +243,8 @@ public final class PortableWorkstationsData {
         private ItemStack displayStack;
         private PortableFurnaceAccess furnace;
         private PortableBrewingStandBlockEntity brewingStand;
+        private Object aetherBlockEntity;
+        private CompoundTag aetherTag;
 
         private WorkstationEntry(WorkstationType type, ItemStack displayStack) {
             this.type = type;
@@ -242,6 +265,22 @@ public final class PortableWorkstationsData {
 
         public PortableBrewingStandBlockEntity brewingStand() {
             return brewingStand;
+        }
+
+        public Object aetherBlockEntity() {
+            return aetherBlockEntity;
+        }
+
+        public void setAetherBlockEntity(Object aetherBlockEntity) {
+            this.aetherBlockEntity = aetherBlockEntity;
+        }
+
+        public CompoundTag aetherTag() {
+            return aetherTag;
+        }
+
+        public void setAetherTag(CompoundTag aetherTag) {
+            this.aetherTag = aetherTag;
         }
     }
 }

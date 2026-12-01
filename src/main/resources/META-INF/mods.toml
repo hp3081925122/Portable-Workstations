@@ -61,17 +61,3 @@ mandatory = true
 versionRange = "${minecraft_version_range}"
 ordering = "NONE"
 side = "BOTH"
-
-[[dependencies."${mod_id}"]]
-modId = "apotheosis"
-mandatory = false
-versionRange = "[7.4.8,)"
-ordering = "AFTER"
-side = "BOTH"
-
-[[dependencies."${mod_id}"]]
-modId = "cataclysm"
-mandatory = false
-versionRange = "[3.31,)"
-ordering = "AFTER"
-side = "BOTH"

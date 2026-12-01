@@ -67,6 +67,9 @@ public final class PortableWorkstationsApotheosis {
             VIRTUAL_TILE.remove();
             return tile;
         }
+        if (!level.isClientSide) {
+            return null;
+        }
         WorkstationType type = typeAtVirtualPosition(pos);
         return type == null ? null : createVirtualTile(type, pos, level, CLIENT_STACKS.get(type));
     }
@@ -79,7 +82,6 @@ public final class PortableWorkstationsApotheosis {
         return typeAtVirtualPosition(pos);
     }
 
-    // 更新客户端收到的图书馆工作站堆，供后续虚拟方块实体初始化使用。
     public static void clearClientStacks() {
         CLIENT_STACKS.clear();
     }
@@ -94,7 +96,21 @@ public final class PortableWorkstationsApotheosis {
         return CLIENT_STACKS.getOrDefault(type, ItemStack.EMPTY);
     }
 
-    // 将服务端虚拟图书馆的原生状态写回轮盘条目，并通过现有同步包发送给当前玩家。
+    public static void onContainerClosed(ServerPlayer player, AbstractContainerMenu menu) {
+        if (!(menu instanceof PortableWorkstationsMenuAccess menuAccess)) {
+            return;
+        }
+        WorkstationType type = typeAtVirtualPosition(menuAccess.portableWorkstations$getPos());
+        if (type == null) {
+            return;
+        }
+        BlockEntity tile = menuAccess.portableWorkstations$getTile();
+        if (tile == null) {
+            return;
+        }
+        saveTileToPlayer(player, type, tile);
+    }
+
     public static void libraryChanged(EnchLibraryTile tile) {
         if (!(tile.getLevel() instanceof ServerLevel level)) {
             return;
@@ -113,16 +129,24 @@ public final class PortableWorkstationsApotheosis {
             if (menuAccess.portableWorkstations$getTile() != tile) {
                 continue;
             }
-            player.getCapability(PortableWorkstationsCapability.DATA).ifPresent(data -> {
-                PortableWorkstationsData.WorkstationEntry entry = data.entry(type);
-                if (entry == null) {
-                    return;
-                }
-                CompoundTag state = tile.saveWithoutMetadata();
-                entry.displayStack().getOrCreateTag().put("BlockEntityTag", state);
-                PortableWorkstationsNetwork.sync(player);
-            });
+            saveTileToPlayer(player, type, tile);
         }
+    }
+
+    private static void saveTileToPlayer(ServerPlayer player, WorkstationType type, BlockEntity tile) {
+        player.getCapability(PortableWorkstationsCapability.DATA).ifPresent(data -> {
+            PortableWorkstationsData.WorkstationEntry entry = data.entry(type);
+            if (entry == null) {
+                return;
+            }
+            CompoundTag state = tile.saveWithoutMetadata();
+            if (state.isEmpty()) {
+                entry.displayStack().removeTagKey("BlockEntityTag");
+            } else {
+                entry.displayStack().getOrCreateTag().put("BlockEntityTag", state);
+            }
+            PortableWorkstationsNetwork.sync(player);
+        });
     }
 
     private static AbstractContainerMenu createMenu(int id, Inventory inventory, WorkstationType type, BlockPos pos, ServerPlayer player) {

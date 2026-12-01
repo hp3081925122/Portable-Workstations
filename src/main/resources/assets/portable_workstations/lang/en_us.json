@@ -3,5 +3,8 @@
   "key.categories.portable_workstations": "Portable Workstations",
   "screen.portable_workstations.wheel": "Portable Workstations",
   "screen.portable_workstations.apotheosis": "Apotheosis Workstation",
-  "overlay.portable_workstations.controls": "Left Click: Open    Right Click: Remove"
+  "overlay.portable_workstations.controls": "Left Click: Open    Right Click: Remove",
+  "tooltip.portable_workstations.store": "Right-click to store item",
+  "tooltip.portable_workstations.open": "Press [%s] to open workstation interface",
+  "tooltip.portable_workstations.bookshelf": "Right-click to store in Portable Enchanting Table (up to 15)"
 }

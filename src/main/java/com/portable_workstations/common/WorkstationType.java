@@ -27,7 +27,25 @@ public enum WorkstationType {
     APOTHEOSIS_AUGMENTING_TABLE("apotheosis:augmenting_table", "apotheosis:augmenting_table", null, true),
     APOTHEOSIS_LIBRARY("apotheosis:library", "apotheosis:library", null, true),
     APOTHEOSIS_ENDER_LIBRARY("apotheosis:ender_library", "apotheosis:ender_library", null, true),
-    CATACLYSM_MECHANICAL_FUSION_ANVIL("cataclysm_mechanical_fusion_anvil", "cataclysm:mechanical_fusion_anvil", null, false);
+    CATACLYSM_MECHANICAL_FUSION_ANVIL("cataclysm_mechanical_fusion_anvil", "cataclysm:mechanical_fusion_anvil", null, false),
+    TCONSTRUCT_CRAFTING_STATION("tconstruct_crafting_station", "tconstruct:crafting_station", null, true),
+    TCONSTRUCT_TINKER_STATION("tconstruct_tinker_station", "tconstruct:tinker_station", null, true),
+    TCONSTRUCT_PART_BUILDER("tconstruct_part_builder", "tconstruct:part_builder", null, true),
+    TCONSTRUCT_MODIFIER_WORKTABLE("tconstruct_modifier_worktable", "tconstruct:modifier_worktable", null, true),
+    TCONSTRUCT_TINKERS_ANVIL("tconstruct_tinkers_anvil", "tconstruct:tinkers_anvil", null, true),
+    TCONSTRUCT_SCORCHED_ANVIL("tconstruct_scorched_anvil", "tconstruct:scorched_anvil", null, true),
+    TCONSTRUCT_TINKERS_CHEST("tconstruct_tinkers_chest", "tconstruct:tinkers_chest", null, true),
+    TCONSTRUCT_PART_CHEST("tconstruct_part_chest", "tconstruct:part_chest", null, true),
+    TCONSTRUCT_CAST_CHEST("tconstruct_cast_chest", "tconstruct:cast_chest", null, true),
+    TETRA_BASIC_WORKBENCH("tetra_basic_workbench", "tetra:basic_workbench", null, true),
+    TETRA_FORGED_WORKBENCH("tetra_forged_workbench", "tetra:forged_workbench", null, true),
+    IRONS_SPELLBOOKS_INSCRIPTION_TABLE("irons_spellbooks_inscription_table", "irons_spellbooks:inscription_table", null, false),
+    IRONS_SPELLBOOKS_SCROLL_FORGE("irons_spellbooks_scroll_forge", "irons_spellbooks:scroll_forge", null, true),
+    IRONS_SPELLBOOKS_ARCANE_ANVIL("irons_spellbooks_arcane_anvil", "irons_spellbooks:arcane_anvil", null, false),
+    AETHER_ALTAR("aether_altar", "aether:altar", null, true),
+    AETHER_FREEZER("aether_freezer", "aether:freezer", null, true),
+    AETHER_INCUBATOR("aether_incubator", "aether:incubator", null, true),
+    AETHER_SUN_ALTAR("aether_sun_altar", "aether:sun_altar", null, true);
 
     private final String id;
     private final String registryId;
@@ -68,6 +86,26 @@ public enum WorkstationType {
 
     public boolean isApotheosis() {
         return registryId.startsWith("apotheosis:");
+    }
+
+    public boolean isTinkersConstruct() {
+        return registryId.startsWith("tconstruct:");
+    }
+
+    public boolean isTetra() {
+        return registryId.startsWith("tetra:");
+    }
+
+    public boolean isIronsSpellbooks() {
+        return registryId.startsWith("irons_spellbooks:");
+    }
+
+    public boolean isAether() {
+        return registryId.startsWith("aether:");
+    }
+
+    public boolean isAetherTicking() {
+        return this == AETHER_ALTAR || this == AETHER_FREEZER || this == AETHER_INCUBATOR;
     }
 
     public boolean matches(ItemStack stack) {

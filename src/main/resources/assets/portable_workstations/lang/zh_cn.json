@@ -3,5 +3,8 @@
   "key.categories.portable_workstations": "便携工作方块",
   "screen.portable_workstations.wheel": "便携工作方块",
   "screen.portable_workstations.apotheosis": "Apotheosis 工作站",
-  "overlay.portable_workstations.controls": "左键 打开对应方块UI    右键 取下对应方块"
+  "overlay.portable_workstations.controls": "左键 打开对应方块UI    右键 取下对应方块",
+  "tooltip.portable_workstations.store": "右键收纳物品",
+  "tooltip.portable_workstations.open": "按 [%s] 打开对应方块界面",
+  "tooltip.portable_workstations.bookshelf": "右键收纳至便携附魔台（最多 15 个）"
 }

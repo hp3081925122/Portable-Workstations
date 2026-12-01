@@ -2,15 +2,23 @@ package com.portable_workstations.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.portable_workstations.Portable_workstations;
+import com.portable_workstations.common.PortableWorkstationsConfig;
+import com.portable_workstations.common.WorkstationType;
 import com.portable_workstations.network.PortableWorkstationsNetwork;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
@@ -66,16 +74,40 @@ public final class PortableWorkstationsClient {
 
         @SubscribeEvent
         public static void screenKeyPressed(ScreenEvent.KeyPressed.Pre event) {
-            if (suppressOpenWheelKeyUntilRelease && event.getKeyCode() == GLFW.GLFW_KEY_R) {
+            if (!isSuppressingOpenWheelKey()) {
+                return;
+            }
+            if (OPEN_WHEEL.matches(event.getKeyCode(), event.getScanCode())) {
                 event.setCanceled(true);
             }
         }
 
         @SubscribeEvent
         public static void screenCharacterTyped(ScreenEvent.CharacterTyped.Pre event) {
-            if (suppressOpenWheelKeyUntilRelease && Character.toLowerCase(event.getCodePoint()) == 'r') {
-                event.setCanceled(true);
+            if (!isSuppressingOpenWheelKey()) {
+                return;
             }
+            InputConstants.Key key = OPEN_WHEEL.getKey();
+            if (key.getType() == InputConstants.Type.KEYSYM) {
+                String keyName = GLFW.glfwGetKeyName(key.getValue(), 0);
+                if (keyName != null && keyName.length() == 1 && Character.toLowerCase(keyName.charAt(0)) == Character.toLowerCase(event.getCodePoint())) {
+                    event.setCanceled(true);
+                }
+            }
+        }
+
+        private static boolean isSuppressingOpenWheelKey() {
+            if (!suppressOpenWheelKeyUntilRelease) {
+                return false;
+            }
+            Minecraft minecraft = Minecraft.getInstance();
+            InputConstants.Key key = OPEN_WHEEL.getKey();
+            if (key.getType() != InputConstants.Type.KEYSYM
+                    || !InputConstants.isKeyDown(minecraft.getWindow().getWindow(), key.getValue())) {
+                suppressOpenWheelKeyUntilRelease = false;
+                return false;
+            }
+            return true;
         }
 
         @SubscribeEvent
@@ -101,6 +133,25 @@ public final class PortableWorkstationsClient {
             } else {
                 PortableWorkstationsNetwork.requestAction(entry.type(), true);
             }
+        }
+
+        @SubscribeEvent
+        public static void itemTooltip(ItemTooltipEvent event) {
+            ItemStack stack = event.getItemStack();
+            if (stack.isEmpty() || !(stack.getItem() instanceof BlockItem)) {
+                return;
+            }
+            if (stack.is(Blocks.BOOKSHELF.asItem())) {
+                event.getToolTip().add(Component.translatable("tooltip.portable_workstations.bookshelf").withStyle(ChatFormatting.GRAY));
+                return;
+            }
+            WorkstationType type = WorkstationType.fromStack(stack);
+            if (type == null || PortableWorkstationsConfig.isBlacklisted(stack)) {
+                return;
+            }
+            event.getToolTip().add(Component.translatable("tooltip.portable_workstations.store").withStyle(ChatFormatting.GRAY));
+            Component keyComponent = OPEN_WHEEL.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.YELLOW);
+            event.getToolTip().add(Component.translatable("tooltip.portable_workstations.open", keyComponent).withStyle(ChatFormatting.GRAY));
         }
     }
 }

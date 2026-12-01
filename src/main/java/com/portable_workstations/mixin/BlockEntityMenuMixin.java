@@ -22,7 +22,6 @@ public abstract class BlockEntityMenuMixin implements PortableWorkstationsMenuAc
     @Shadow @Final @Mutable protected BlockEntity tile;
     @Shadow @Final protected BlockPos pos;
 
-    // 向普通兼容逻辑暴露目标菜单的虚拟位置和方块实体。
     @Override
     public BlockPos portableWorkstations$getPos() {
         return this.pos;
